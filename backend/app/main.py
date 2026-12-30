@@ -1,11 +1,17 @@
+import logging
 import os
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.database import engine
 
 load_dotenv()
 
+logger = logging.getLogger(__name__)
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
 app = FastAPI(title="CivicLens API", version="0.1.0")
@@ -26,3 +32,14 @@ def read_root():
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/api/health/db")
+def database_health_check():
+    try:
+        with engine.connect() as connection:
+            version = connection.execute(text("SELECT PostGIS_Version()")).scalar_one()
+    except SQLAlchemyError:
+        logger.exception("Database check failed")
+        raise HTTPException(status_code=503, detail="Database unavailable")
+    return {"status": "ok", "postgis": version}
