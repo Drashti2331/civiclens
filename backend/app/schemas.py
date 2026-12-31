@@ -27,3 +27,6 @@ class UserOut(BaseModel):
     email: str
     role: str
     created_at: datetime
+class Token(BaseModel):
+    access_token: str
+    token_type: str

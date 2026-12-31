@@ -1,4 +1,15 @@
+import os
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from dotenv import load_dotenv
 from pwdlib import PasswordHash
+
+load_dotenv()
+
+SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+ALGORITHM = "HS256"
+TOKEN_MINUTES = 30
 
 password_hash = PasswordHash.recommended()
 
@@ -9,3 +20,15 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
+
+
+def create_access_token(user_id: int) -> str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)
+    return jwt.encode({"sub": str(user_id), "exp": expires}, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def read_user_id(token: str) -> int:
+    payload = jwt.decode(
+        token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["sub", "exp"]}
+    )
+    return int(payload["sub"])
