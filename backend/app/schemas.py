@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-
+from typing import Literal
 class UserCreate(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     email: EmailStr
@@ -30,3 +30,30 @@ class UserOut(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+Category = Literal[
+    "pothole", "garbage", "water_leakage", "streetlight", "drainage", "infrastructure"
+]
+
+
+class ComplaintCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str = Field(min_length=5, max_length=150)
+    description: str = Field(min_length=10, max_length=2000)
+    category: Category
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+
+
+class ComplaintOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    description: str
+    category: str
+    status: str
+    latitude: float
+    longitude: float
+    created_at: datetime

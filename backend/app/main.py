@@ -9,8 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import engine
 from app.routers import auth      # with the other imports
-from app.routers import admin, auth
-
+from app.routers import admin, auth, complaints
 
 load_dotenv()
 
@@ -27,6 +26,8 @@ app.add_middleware(
 )
 app.include_router(auth.router)   # below app.add_middleware(...)
 app.include_router(admin.router)   # below the auth router line
+
+app.include_router(complaints.router)   # below the other routers
 
 
 @app.get("/")
