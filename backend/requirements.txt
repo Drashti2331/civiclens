@@ -39,6 +39,7 @@ opentelemetry-proto==1.46.2
 opentelemetry-sdk==1.46.2
 opentelemetry-semantic-conventions==0.67b2
 packaging==26.4
+pillow==13.0.0
 pluggy==1.7.0
 protobuf==7.37.1
 psycopg==3.3.11

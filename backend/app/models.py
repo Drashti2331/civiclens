@@ -50,3 +50,12 @@ class Complaint(Base):
 
     latitude = column_property(func.ST_Y(cast(location.column, Geometry)))
     longitude = column_property(func.ST_X(cast(location.column, Geometry)))
+
+class ComplaintPhoto(Base):
+    __tablename__ = "complaint_photos"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(
+        ForeignKey("complaints.id", ondelete="CASCADE"), unique=True
+    )
+    filename: Mapped[str] = mapped_column(String(50))
